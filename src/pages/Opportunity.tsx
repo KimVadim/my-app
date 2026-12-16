@@ -130,7 +130,7 @@ export const Opportunity: React.FC = () => {
                   type="primary"
                   onClick={() => {
                     setLoading(true);
-                    getSheetDataParam('Renter')
+                    getSheetDataParam()
                     .then((response) => {
                       dispatch(setOpportunity(response?.opportunities));
                       dispatch(setQuote(response?.quote));
