@@ -2,7 +2,7 @@ import { Badge, Tag } from "antd";
 import React from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
-import { Card, Divider, Popup, ProgressCircle } from "antd-mobile";
+import { Card, Divider, Popup } from "antd-mobile";
 import {
   OpportunityFieldData,
   OpportunityType,
@@ -17,9 +17,6 @@ interface PaymentProgreesProps {
   setIsPaymentModal: (isOpen: boolean) => void;
   isPaymentModal: boolean;
   payments: any;
-  paymentsCount: number;
-  optyActiveCount: number;
-  optyAllCount?: number;
 }
 
 const APARTMENT_PRODUCTS = new Set([
@@ -58,12 +55,6 @@ const UnitGroup: React.FC<UnitGroupProps> = ({
 
   return (
     <section style={{ marginBottom: 8 }}>
-      <Divider
-        contentPosition="left"
-        style={{ color: "#1677ff", borderColor: "#98bff6", margin: "8px 0" }}
-      >
-        {title}
-      </Divider>
       <div
         style={{
           display: "flex",
@@ -125,13 +116,16 @@ export const PaymentProgreesModal: React.FC<PaymentProgreesProps> = ({
   setIsPaymentModal,
   isPaymentModal,
   payments,
-  paymentsCount,
-  optyActiveCount,
 }) => {
   const optyData = useSelector(
     (state: RootState) => state.opportunity.opportunity as unknown as OpportunityType[]
   );
-  const paymentList: PaymentsType[] = Array.isArray(payments) ? payments : [];
+  const paymentList: PaymentsType[] = (Array.isArray(payments) ? payments : [])
+    .filter((payment: PaymentsType) =>
+      ![Product.Deposit, Product.Return].some(
+        (depositProduct) => String(depositProduct) === String(payment[PaymentsFieldData.Product])
+      )
+    );
   const activeOpportunities = optyData.filter(
     (item) => item[OpportunityFieldData.Stage] === Stage.Signed
   );
@@ -181,8 +175,6 @@ export const PaymentProgreesModal: React.FC<PaymentProgreesProps> = ({
 
   const apartments = getUnitData(apartmentContracts);
   const storages = getUnitData(storageContracts);
-  const paymentPercent = Math.min((paymentsCount / 27) * 100, 100);
-  const activePercent = Math.min((optyActiveCount / 27) * 100, 100);
 
   return (
     <Popup
@@ -216,35 +208,6 @@ export const PaymentProgreesModal: React.FC<PaymentProgreesProps> = ({
           </Divider>
           <UnitGroup title="Склады 1–6" min={1} max={6} {...storages} />
           <UnitGroup title="Склады 7–12" min={7} max={12} {...storages} />
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-              gap: 12,
-              justifyItems: "center",
-              marginTop: 16,
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <ProgressCircle
-                percent={paymentPercent}
-                style={{ "--fill-color": "var(--adm-color-success)" }}
-              >
-                {paymentsCount}/плт
-              </ProgressCircle>
-              <b style={{ fontSize: 12 }}>{Math.floor(paymentPercent)}% общ/плт</b>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <ProgressCircle
-                percent={activePercent}
-                style={{ "--fill-color": "var(--adm-color-success)" }}
-              >
-                {optyActiveCount}/зак
-              </ProgressCircle>
-              <b style={{ fontSize: 12 }}>{Math.floor(activePercent)}% общ/зак</b>
-            </div>
-          </div>
         </Card>
       </div>
     </Popup>
