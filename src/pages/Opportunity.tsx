@@ -4,7 +4,8 @@ import { OpportunityModal } from "../../src/components/OpportunityModal.tsx";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store";
 import { getSheetDataParam } from "../service/appServiceBackend.ts";
-import { ModalTitle, OpportunityFieldData, OpportunityType } from "../constants/appConstant.ts";
+import { ModalTitle, OpportunityFieldData, OpportunityType, Stage } from "../constants/appConstant.ts";
+import { Product } from "../constants/dictionaries.ts";
 import '../App.css';
 import { Toast } from "antd-mobile";
 import { MenuComp } from "../components/Menu.tsx";
@@ -14,10 +15,24 @@ import { setOpportunity } from "../slices/opportunitySlice.ts";
 import { setQuote } from "../slices/quoteSlice.ts";
 import { setContact } from "../slices/contactSlice.ts";
 
-const STAGE_TABS = {
-  ACTIVE: 'Заключили',
-  TERMINATED: 'Расторгли', // уточни точное название стадии в твоих данных
+const OPTY_TABS = {
+  APARTS: 'Квартиры',
+  STORAGE: 'Склад',
+  TERMINATED: 'Расторгнутые',
 };
+
+const TERMINATED_STAGE = 'Расторгли';
+const APARTMENT_PRODUCTS = new Set<string>([
+  String(Product.Rent170),
+  String(Product.Rent180),
+  String(Product.Rent185),
+  String(Product.Rent190),
+]);
+const STORAGE_PRODUCTS = new Set<string>([
+  String(Product.StorageS),
+  String(Product.StorageL),
+  String(Product.StorageM),
+]);
 
 export const Opportunity: React.FC = () => {
   const dispatch: AppDispatch = useDispatch();
@@ -26,14 +41,14 @@ export const Opportunity: React.FC = () => {
   const [selectedRecord, setSelectedRecord] = useState<any>(null);
   const [searchText, setSearchText] = useState("");
   const [loading, setLoading] = React.useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<string>(STAGE_TABS.ACTIVE); // новое состояние для активного таба
+  const [activeTab, setActiveTab] = useState<string>(OPTY_TABS.APARTS);
   const isCalledRef = useRef(false);
   const optyData = useSelector((state: RootState) => state.opportunity.opportunity) as unknown as OpportunityType[];
 
   useEffect(() => {
     if (!isCalledRef.current) {
       setLoading(true);
-      getSheetDataParam('Renter')
+      getSheetDataParam()
       .then((response) => {
         dispatch(setOpportunity(response?.opportunities));
         dispatch(setQuote(response?.quote));
@@ -47,11 +62,23 @@ export const Opportunity: React.FC = () => {
   }, [dispatch]);
 
   const filteredData = useMemo(() => {
-    // сначала фильтруем по вкладке (стадии договора)
-    const stageFiltered = optyData.filter(item => item['Stage'] === activeTab);
+    const tabFiltered = optyData.filter((item) => {
+      const stage = item[OpportunityFieldData.Stage];
+      const product = item[OpportunityFieldData.Product];
 
-    if (!searchText) return stageFiltered;
-    return stageFiltered.filter(item =>
+      if (activeTab === OPTY_TABS.APARTS) {
+        return stage === Stage.Signed && APARTMENT_PRODUCTS.has(product);
+      }
+
+      if (activeTab === OPTY_TABS.STORAGE) {
+        return stage === Stage.Signed && STORAGE_PRODUCTS.has(product);
+      }
+
+      return stage === TERMINATED_STAGE;
+    });
+
+    if (!searchText) return tabFiltered;
+    return tabFiltered.filter(item =>
       item[OpportunityFieldData.ApartNum]?.toString().toLowerCase().includes(searchText.toLowerCase()) ||
       item[OpportunityFieldData.FullName]?.toString().toLowerCase().includes(searchText.toLowerCase())
     );
@@ -123,8 +150,9 @@ export const Opportunity: React.FC = () => {
               activeKey={activeTab}
               onChange={actions.handleTabChange}
               items={[
-                { key: STAGE_TABS.ACTIVE, label: 'Заключенные' },
-                { key: STAGE_TABS.TERMINATED, label: 'Расторгнутые' },
+                { key: OPTY_TABS.APARTS, label: OPTY_TABS.APARTS },
+                { key: OPTY_TABS.STORAGE, label: OPTY_TABS.STORAGE },
+                { key: OPTY_TABS.TERMINATED, label: OPTY_TABS.TERMINATED },
               ]}
             />
           </>

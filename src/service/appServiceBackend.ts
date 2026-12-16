@@ -54,7 +54,7 @@ export const getSheetData = async (dispatch: AppDispatch) => {
   }
 };
 
-export const getSheetDataParam = async (type: string) => {
+export const getSheetDataParam = async (type?: string) => {
   try {
     const { data } = await axios.get(endpoints.SHEET_DATE, {
       params: { type },
