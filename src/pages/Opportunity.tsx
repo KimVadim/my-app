@@ -17,7 +17,7 @@ import { setContact } from "../slices/contactSlice.ts";
 
 const OPTY_TABS = {
   APARTS: 'Квартиры',
-  STORAGE: 'Склад',
+  STORAGE: 'Склады',
   TERMINATED: 'Расторгнутые',
 };
 

@@ -60,20 +60,28 @@ export const AddPaymentModal: React.FC<AddPaymentModalProps> = ({
             item[OpportunityFieldData.ApartNum].toLowerCase().includes(value.toLowerCase())
           )
           .slice(0, 7)
-          .map(item => ({
-            optyId: item[OpportunityFieldData.Id],
-            apartNum: item[OpportunityFieldData.ApartNum],
-            conId: item[OpportunityFieldData.Contact],
-            value: `${item[OpportunityFieldData.ApartNum]} - ${item[OpportunityFieldData.FullName]}`,
-            label: `${item[OpportunityFieldData.ApartNum]} - ${item[OpportunityFieldData.FullName]}`
-          }));
+          .map(item => {
+            const isStorageContract = [Product.StorageS, Product.StorageM, Product.StorageL]
+              .some(product => String(product) === String(item[OpportunityFieldData.Product]));
+            const apartNum = item[OpportunityFieldData.ApartNum];
+            const fullName = item[OpportunityFieldData.FullName];
+            const contractLabel = `${isStorageContract ? 'Склад ' : ''}${apartNum} - ${fullName}`;
+
+            return {
+              optyId: item[OpportunityFieldData.Id],
+              apartNum,
+              conId: item[OpportunityFieldData.Contact],
+              value: contractLabel,
+              label: contractLabel,
+            };
+          });
 
         setOptions(filteredOptions);
       },
       handleSubmit: (values: AddPayment) => {
         setLoading(true)
         addPayment(values).then((paymentId) => {
-          paymentId && getSheetDataParam(view==='Storage' ? 'Storage' : 'Renter').then((response) => {
+          paymentId && getSheetDataParam(view === 'Storage' ? 'Storage' : undefined).then((response) => {
               dispatch(setOpportunity(response?.opportunities));
               dispatch(setQuote(response?.quote));
               dispatch(setContact(response?.contact));
@@ -118,7 +126,7 @@ export const AddPaymentModal: React.FC<AddPaymentModalProps> = ({
               rules={[FieldRules.Required]}
             >
               <Selector
-                options={view === 'Storage' ? PRODUCT.filter((item) => item.storageFlg === true) : PRODUCT.filter((item) => item.payFlg === true)}
+                options={PRODUCT.filter((item) => item.payFlg || item.storageFlg)}
                 defaultValue={view === 'Storage' ? [Product.StorageS] : [Product.Rent180]}
                 onChange={(arr) => {
                   arr.length > 0 && form.setFieldsValue({[PaymentField.Product]: arr[0]});

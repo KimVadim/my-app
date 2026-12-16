@@ -1,8 +1,8 @@
 import { Row, Space, Table, Tag, Typography } from "antd";
-import { ContactField, ContactFieldData, ExpenseField, ExpenseFieldData, OpportunityField, OpportunityFieldData, PaymentsField, PaymentsFieldData, Stage } from "../constants/appConstant.ts"
+import { ContactField, ContactFieldData, ExpenseField, ExpenseFieldData, OpportunityField, OpportunityFieldData, OpportunityType, PaymentsField, PaymentsFieldData, Stage } from "../constants/appConstant.ts"
 import { RootState } from "../store.ts";
 import { useSelector } from "react-redux";
-import { productMap } from "../constants/dictionaries.ts";
+import { Product, productMap } from "../constants/dictionaries.ts";
 
 export const opportunityMeta = [{
   title: OpportunityField.OptyNameLabel,
@@ -10,9 +10,12 @@ export const opportunityMeta = [{
   key: OpportunityFieldData.Stage,
   render: (status: String, record: any) => {
     const date = new Date(record?.[OpportunityFieldData.PaymentDate])
+    const product = record?.[OpportunityFieldData.Product];
+    const isStorageProduct = [Product.StorageS, Product.StorageL, Product.StorageM]
+      .some((storageProduct) => String(storageProduct) === product);
 
     return <>
-      <Tag color={"#2db7f5"}>{record?.[OpportunityFieldData.ApartNum]}</Tag>
+      <Tag color={"#2db7f5"}>{`${isStorageProduct ? 'П' : ''}${record?.[OpportunityFieldData.ApartNum]}`}</Tag>
       <Tag color={status === Stage.Signed ? "green" : "red"}>{status}</Tag>
       <Tag color="blue">
         {`${date.getDate().toString().padStart(2, "0")}.${(date.getMonth() + 1)
@@ -134,7 +137,9 @@ export const contactMeta = [
 
 const PaymentCell = ({ status, record }: { status: string; record: any }) => {
   const date = new Date(record?.[PaymentsFieldData.Created]);
-  const optyData = useSelector((state: RootState) => state.opportunity.opportunity);
+  const optyData = useSelector(
+    (state: RootState) => state.opportunity.opportunity as unknown as OpportunityType[]
+  );
   const filteredOpty = optyData.filter((x) => x[OpportunityFieldData.Id] === record[PaymentsFieldData.OptyId]);
   const { Text } = Typography;
   return (

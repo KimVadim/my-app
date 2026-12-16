@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Opportunity } from './Opportunity.tsx';
 import { Storage } from './Storage.tsx';
 import { AddFloatButton } from '../components/AddFloatButton.tsx';
-import { AddExpenseModal } from '../components/AddExpenseModal.tsx';
 import { AddPaymentModal } from '../components/AddPaymentModal.tsx';
 import { AddOpportunityModal } from '../components/AddOpportunityModal.tsx';
 
@@ -13,7 +12,6 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({view}) => {
   const [isAddOpty, setIsAddOpty] = useState(false);
   const [isAddPayment, setIsAddPayment] = useState(false);
-  const [isAddExpense, setIsAddExpense] = useState(false)
   const [loading, setLoading] = React.useState<boolean>(false);
 
   return (
@@ -24,7 +22,6 @@ export const HomePage: React.FC<HomePageProps> = ({view}) => {
         <AddFloatButton
           setIsAddOpty={setIsAddOpty}
           setIsAddPayment={setIsAddPayment}
-          setIsAddExpense={['Opportunity'].includes(view) ? setIsAddExpense : undefined }
         />
         {isAddOpty && <AddOpportunityModal
           setIsAddOpty={setIsAddOpty} isAddOpty={isAddOpty}
@@ -33,9 +30,6 @@ export const HomePage: React.FC<HomePageProps> = ({view}) => {
         {isAddPayment && <AddPaymentModal
           setIsAddPayment={setIsAddPayment} isAddPayment={isAddPayment}
           setLoading={setLoading} loading={loading} view={view}
-        />}
-        {isAddExpense && <AddExpenseModal
-          setIsAddExpense={setIsAddExpense} isAddExpense={isAddExpense}
         />}
       </div>
     </>

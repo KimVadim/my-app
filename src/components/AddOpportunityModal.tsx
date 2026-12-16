@@ -13,6 +13,12 @@ import { setQuote } from "../slices/quoteSlice.ts";
 import { setContact } from "../slices/contactSlice.ts";
 import { setOpportunity } from "../slices/opportunitySlice.ts";
 
+const STORAGE_PRODUCTS = new Set<string>([
+  String(Product.StorageS),
+  String(Product.StorageM),
+  String(Product.StorageL),
+]);
+
 interface AddOpportunityModalProps {
   setIsAddOpty: (isOpen: boolean) => void;
   isAddOpty: boolean;
@@ -27,20 +33,38 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({setIsAd
     const [phone, setPhone] = useState("+7");
     const [payPhone, setPayPhone] = useState("+7");
     const [isHiddenItem, setHiddenItem] = React.useState<boolean>(false);
-    const handleSubmit = (values: AddOpportunity) => {
+    const initialProduct = view === 'Storage' ? Product.StorageS : Product.Rent185;
+    const selectedProduct = Form.useWatch(OpportunityField.Product, form);
+    const isStorageContract = view === 'Storage' || STORAGE_PRODUCTS.has(String(selectedProduct ?? initialProduct));
+    const handleSubmit = async (values: AddOpportunity) => {
       setLoading(true);
-      addOpty(values).then((optyId) => {
-        getSheetDataParam(view === 'Storage' ? 'Storage' : 'Renter').then((response) => {
+      try {
+        const optyId = await addOpty(values);
+        if (!optyId) {
+          Toast.show({ content: `Ошибка!`, icon: 'fail', duration: 3000 });
+          return;
+        }
+
+        const response = await getSheetDataParam(view === 'Storage' ? 'Storage' : undefined);
+        if (response) {
             dispatch(setOpportunity(response?.opportunities));
             dispatch(setQuote(response?.quote));
             dispatch(setContact(response?.contact));
-        })
-        setLoading(false);
+        }
+
         setIsAddOpty(false);
-        optyId
-          ? Toast.show({content: <div><b>Готово!</b><div>Договор № {optyId}</div></div>, icon: 'success', duration: 3000 })
-          : Toast.show({content: `Ошибка!`, icon: 'fail', duration: 3000 });
-      });
+        form.resetFields();
+        Toast.show({
+          content: <div><b>Готово!</b><div>Договор № {optyId}</div></div>,
+          icon: 'success',
+          duration: 3000,
+        });
+      } catch (error) {
+        console.error('Ошибка создания договора:', error);
+        Toast.show({ content: `Ошибка!`, icon: 'fail', duration: 3000 });
+      } finally {
+        setLoading(false);
+      }
     };
     const actions = {
       handlePhoneChange: (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,7 +99,7 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({setIsAd
           initialValues={{
             phone: '+7',
             payPhone: '+7',
-            product: view === 'Storage' ? Product.StorageS : Product.Rent185,
+            product: initialProduct,
             [OpportunityField.PaymentDate]: dayjs(dayjs().format(FieldFormat.Date), FieldFormat.Date),
             [OpportunityField.OptyDate]: dayjs(dayjs().format(FieldFormat.Date), FieldFormat.Date),
           }}
@@ -132,9 +156,9 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({setIsAd
             )}
           </Form.Item>
           <Form.Item
-            label={view==='Storage' ? OpportunityField.StorageNumLabel: OpportunityField.ApartNumLabel}
+            label={isStorageContract ? OpportunityField.StorageNumLabel : OpportunityField.ApartNumLabel}
             name={OpportunityField.ApartNum}
-            rules={[FieldRules.Required, view==='Storage' ? FieldRules.StorageNum : FieldRules.ApartNum]}
+            rules={[FieldRules.Required, isStorageContract ? FieldRules.StorageNum : FieldRules.ApartNum]}
           >
             <InputNumber style={FieldStyle.InputStyle} />
           </Form.Item>
@@ -144,13 +168,19 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({setIsAd
             rules={[FieldRules.Required]}
           >
             <Selector
-              options={view==='Storage' ? PRODUCT.filter((x: any)=> x.storageFlg === true) : PRODUCT.filter((x: any)=> x.optyFlg === true)}
-              defaultValue={view==='Storage' ? [Product.StorageS] : [Product.Rent180]}
-              onChange={(arr) => arr.length > 0 && form.setFieldsValue({[OpportunityField.Product]: arr[0]})}
+              options={view === 'Storage'
+                ? PRODUCT.filter((product) => product.storageFlg)
+                : PRODUCT.filter((product) => product.optyFlg || product.storageFlg)}
+              defaultValue={[initialProduct]}
+              onChange={(arr) => {
+                if (arr.length > 0) {
+                  form.setFieldsValue({ [OpportunityField.Product]: arr[0] });
+                }
+              }}
             />
           </Form.Item>
           <Form.Item
-            label={view==='Storage' ? OpportunityField.CommentStorageLabel : OpportunityField.CommentLabel}
+            label={isStorageContract ? OpportunityField.CommentStorageLabel : OpportunityField.CommentLabel}
             name={OpportunityField.Comment}
             rules={[FieldRules.Required]}
           >
@@ -180,7 +210,7 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({setIsAd
             label={OpportunityField.PaymentDateLabel}
             name={OpportunityField.PaymentDate}
             rules={[FieldRules.Required]}
-            hidden={view && view==='Storage' ? true : false}
+            hidden={isStorageContract}
           >
             <DatePicker
               style={FieldStyle.InputStyle}

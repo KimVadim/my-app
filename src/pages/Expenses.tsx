@@ -5,8 +5,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { getExpenseData, getSheetData } from "../service/appServiceBackend.ts";
 import { expenseMeta } from "./AllApplicationMeta.tsx";
 import { ExpenseFieldData, ExpenseType, FieldPlaceholder, ModalTitle, OpportunityType } from "../constants/appConstant.ts";
-import { AddFloatButton } from "../components/AddFloatButton.tsx";
-import { AddExpenseModal } from "../components/AddExpenseModal.tsx";
 import { MenuComp } from "../components/Menu.tsx";
 
 export const Expenses: React.FC = () => {
@@ -16,7 +14,6 @@ export const Expenses: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const expenseData = useSelector((state: RootState) => state.expense.expense) as unknown as ExpenseType[];
   const optyData = useSelector((state: RootState) => state.opportunity.opportunity) as unknown as OpportunityType[];
-  const [isAddExpense, setIsAddExpense] = useState(false);
   const isCalledRef = useRef(false);
   const date = new Date();
 
@@ -94,12 +91,6 @@ export const Expenses: React.FC = () => {
             pageSize: 20,
           }}
         />
-        <AddFloatButton
-          setIsAddExpense={setIsAddExpense}
-        />
-        {isAddExpense && <AddExpenseModal
-          setIsAddExpense={setIsAddExpense} isAddExpense={isAddExpense}
-        />}
       </Spin>
     </div>
   );
