@@ -96,8 +96,8 @@ export const PaymentProgreesBar: React.FC<PaymentProgreesBarProps> = ({
 
   return (
     <Col flex="auto">
-      {renderProgress("Оплата квартир", apartmentContracts)}
-      {renderProgress("Оплата складов", storageContracts)}
+      {renderProgress("Кварт.", apartmentContracts)}
+      {renderProgress("Склад.", storageContracts)}
       <PaymentProgreesModal
         setIsPaymentModal={setIsPaymentModal}
         isPaymentModal={isPaymentModal}

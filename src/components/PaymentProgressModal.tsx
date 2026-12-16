@@ -55,6 +55,12 @@ const UnitGroup: React.FC<UnitGroupProps> = ({
 
   return (
     <section style={{ marginBottom: 8 }}>
+    <Divider
+        contentPosition="left"
+        style={{ color: "#1677ff", borderColor: "#98bff6", margin: "8px 0" }}
+    >
+        {title}
+    </Divider>
       <div
         style={{
           display: "flex",
@@ -200,12 +206,6 @@ export const PaymentProgreesModal: React.FC<PaymentProgreesProps> = ({
           <UnitGroup title="2 этаж плат." min={20} max={29} {...apartments} />
           <UnitGroup title="3 этаж плат." min={30} max={39} {...apartments} />
 
-          <Divider
-            contentPosition="left"
-            style={{ color: "#1677ff", borderColor: "#98bff6", margin: "12px 0 8px" }}
-          >
-            Склады
-          </Divider>
           <UnitGroup title="Склады 1–6" min={1} max={6} {...storages} />
           <UnitGroup title="Склады 7–12" min={7} max={12} {...storages} />
         </Card>
