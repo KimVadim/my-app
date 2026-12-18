@@ -81,7 +81,7 @@ export const AddPaymentModal: React.FC<AddPaymentModalProps> = ({
       handleSubmit: (values: AddPayment) => {
         setLoading(true)
         addPayment(values).then((paymentId) => {
-          paymentId && getSheetDataParam(view === 'Storage' ? 'Storage' : undefined).then((response) => {
+          paymentId && getSheetDataParam().then((response) => {
               dispatch(setOpportunity(response?.opportunities));
               dispatch(setQuote(response?.quote));
               dispatch(setContact(response?.contact));

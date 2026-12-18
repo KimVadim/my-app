@@ -15,7 +15,6 @@ function App() {
           <Route path="/opportunities" element={<HomePage view='Opportunity'/>} />
           <Route path='/contacts' element={<Contacts/>} />
           <Route path='/payments' element={<Payments/>} />
-          <Route path='/storage' element={<HomePage view='Storage'/>} />
         </Route>
         <Route path="*" element={<Login />} />
       </Routes>

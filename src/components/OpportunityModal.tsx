@@ -11,7 +11,6 @@ import { Step } from 'antd-mobile/es/components/steps/step';
 import { BUTTON_TEXT, MODAL_TEXT, Product, productMap, STEP_STATUS } from '../constants/dictionaries.ts';
 import { StopOutline } from 'antd-mobile-icons';
 import { ButtonChangeModal } from './ButtonChangeModal.tsx';
-import { useLocation } from "react-router-dom";
 import { setOpportunity } from '../slices/opportunitySlice.ts';
 import { setQuote } from '../slices/quoteSlice.ts';
 import { setContact } from '../slices/contactSlice.ts';
@@ -24,7 +23,6 @@ interface OpportunityModalProps {
 
 export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isModalOpen, setIsModalOpen, record }) => {
   const dispatch: AppDispatch = useDispatch();
-  const location = useLocation();
   const [loading, setLoading] = React.useState<boolean>(false);
   const optyDate = new Date(record?.[OpportunityFieldData.OptyDate]);
   const optyPayDay = record?.[OpportunityFieldData.PaymentDay];
@@ -32,57 +30,45 @@ export const OpportunityModal: React.FC<OpportunityModalProps> = ({ isModalOpen,
   const filteredQuotes = useSelector((state: RootState) =>
     selectFilteredQuotes(state, optyId)
   ) as unknown as PaymentsType[];
-  let locationPath;
   const totalAmount = filteredQuotes
   .filter(item => item[PaymentsFieldData.Product] !== 'Prod_3')
   .reduce(
     (sum, item) => sum + Number(item[PaymentsFieldData.Amount] || 0),
     0
   );
-  switch (location.pathname) {
-    case "/opportunities":
-      locationPath = "Renter";
-      break;
-
-    case "/storage":
-      locationPath = "Storage";
-      break;
-
-    default:
-      locationPath = "Renter";
-  }
 
   const actions = {
     handleSubmit: (optyId: string) => {
       setLoading(true);
       closeOpty(optyId).then(() => {
-        getSheetDataParam(locationPath).then((response) => {
+        getSheetDataParam().then((response) => {
             dispatch(setOpportunity(response?.opportunities));
             dispatch(setQuote(response?.quote));
             dispatch(setContact(response?.contact));
         })
-        setLoading(false);
         setIsModalOpen(false);
       });
     },
-    handleUpdateOpty: (values: UpdateOpty) => {
+    handleUpdateOpty: async (values: UpdateOpty): Promise<void> => {
       setLoading(true);
-      updateOpty({
-        optyId,
-        PayPhone: values?.phone,
-        Comment: values?.comment,
-        OptySum: values?.optySum,
-        PaymentDay: values?.paymentDay
-      }).then(() => {
-        getSheetDataParam(locationPath).then((response) => {
-            dispatch(setOpportunity(response?.opportunities));
-            dispatch(setQuote(response?.quote));
-            dispatch(setContact(response?.contact));
-        })
+      try {
+        await updateOpty({
+          optyId,
+          PayPhone: values?.phone,
+          Comment: values?.comment,
+          OptySum: values?.optySum,
+          PaymentDay: values?.paymentDay
+        });
+        const response = await getSheetDataParam();
+        dispatch(setOpportunity(response?.opportunities));
+        dispatch(setQuote(response?.quote));
+        dispatch(setContact(response?.contact));
         setLoading(false);
         setIsModalOpen(false);
         Toast.show({content: <div><b>Готово!</b><div>Договор обновлен</div></div>, icon: 'success', duration: 3000 })
-      });
+      } finally {
+        setLoading(false);
+      }
     },
   };
 

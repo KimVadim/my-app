@@ -6,7 +6,6 @@ import dayjs from 'dayjs';
 import axios from 'axios';
 import {
   AddContact,
-  AddExpense,
   AddOpportunity,
   AddPayment,
   FieldFormat,
@@ -15,8 +14,6 @@ import {
   UpdateOpty,
 } from '../constants/appConstant.ts';
 import { Product } from '../constants/dictionaries.ts';
-import { setMonthPayments } from '../slices/monthPaymentsSlice.ts';
-import { setExpense } from '../slices/expenseSlice.ts';
 import { setAccessGroup } from '../slices/accessGroupSlice.ts';
 
 export const API_URL = 'https://palvenko-production.up.railway.app';
@@ -26,10 +23,7 @@ export const endpoints = {
   OPPORTUNITY: `${API_URL}/endpoints/opty`,
   LOGIN: `${API_URL}/endpoints/login`,
   PAYMENT: `${API_URL}/endpoints/payment`,
-  EXPENSE: `${API_URL}/endpoints/expense`,
   CLOSE_OPTY: `${API_URL}/endpoints/close-opty`,
-  MONTH_PAYMENT: `${API_URL}/endpoints/month-payments`,
-  EXPENSES: `${API_URL}/endpoints/expenses`,
   CONTACT: `${API_URL}/endpoints/contact`,
   UPDATE_OPTY: `${API_URL}/endpoints/update-opty`,
   ACCESS_GROUP: `${API_URL}/endpoints/access-group`,
@@ -149,39 +143,6 @@ export const addPayment = async (values: AddPayment) => {
   }
 };
 
-export const addExpense = async (values: AddExpense) => {
-  try {
-    const payload = {
-      optyId: values.optyId,
-      expenseType: values.expenseType,
-      paymentType: values.paymentType,
-      amount: ['Комм. Алатау', 'Снятие', 'Расход', 'Комм. Павленко'].includes(
-        values.expenseType
-      )
-        ? -values.amount
-        : values.amount,
-      createBy: localStorage.getItem('login')
-        ? localStorage.getItem('login')
-        : 'newApp',
-      expenseDate: dayjs().format(FieldFormat.DateEN),
-      comment: values.comment,
-      apartNum: values.apartNum,
-      invoice: values.expenseType === 'Комм. Алатау' ? 'Выставить Комм' : '',
-    };
-
-    const response = await axios.post(endpoints.EXPENSE, payload);
-
-    console.log('Ответ сервера:', response.data);
-    return response?.data?.message?.expense_id;
-  } catch (error: any) {
-    if (axios.isAxiosError(error)) {
-      console.error('Ошибка запроса:', error.response?.data);
-    } else {
-      console.error('Непредвиденная ошибка:', error);
-    }
-  }
-};
-
 export const loginUser = async (login: string, password: string) => {
   try {
     const payload = {
@@ -217,44 +178,6 @@ export const closeOpty = async (optyId: String) => {
   } catch (error: any) {
     if (axios.isAxiosError(error)) {
       console.error('Ошибка запроса:', error.response?.data);
-    } else {
-      console.error('Непредвиденная ошибка:', error);
-    }
-  }
-};
-
-export const getMonthPaymentData = async (dispatch: AppDispatch) => {
-  try {
-    const { data } = await axios.get(endpoints.MONTH_PAYMENT);
-
-    const monthPayments = data.message?.monthpayments || [];
-
-    dispatch(setMonthPayments(monthPayments));
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      console.error('Ошибка запроса:', error.response?.status);
-    } else {
-      console.error('Непредвиденная ошибка:', error);
-    }
-  }
-};
-
-export const getExpenseData = async (
-  year: number,
-  month: number,
-  dispatch: AppDispatch
-) => {
-  try {
-    const { data } = await axios.get(endpoints.EXPENSES, {
-      params: { year, month },
-    });
-
-    const expense = data.message?.expenses || [];
-
-    dispatch(setExpense(expense));
-  } catch (error) {
-    if (axios.isAxiosError(error)) {
-      console.error('Ошибка запроса:', error.response?.status);
     } else {
       console.error('Непредвиденная ошибка:', error);
     }

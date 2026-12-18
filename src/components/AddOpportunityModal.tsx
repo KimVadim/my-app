@@ -45,7 +45,7 @@ export const AddOpportunityModal: React.FC<AddOpportunityModalProps> = ({setIsAd
           return;
         }
 
-        const response = await getSheetDataParam(view === 'Storage' ? 'Storage' : undefined);
+        const response = await getSheetDataParam();
         if (response) {
             dispatch(setOpportunity(response?.opportunities));
             dispatch(setQuote(response?.quote));
