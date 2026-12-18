@@ -79,8 +79,7 @@ export const PaymentProgreesBar: React.FC<PaymentProgreesBarProps> = ({
     return (
       <div
         key={label}
-        onClick={() => setIsPaymentModal(true)}
-        style={{ cursor: "pointer", marginBottom: 5 }}
+        style={{ width: "100%" }}
       >
         <ProgressBar
           percent={percent}
@@ -96,8 +95,21 @@ export const PaymentProgreesBar: React.FC<PaymentProgreesBarProps> = ({
 
   return (
     <Col flex="auto">
-      {renderProgress("Кварт.", apartmentContracts)}
-      {renderProgress("Склад.", storageContracts)}
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => setIsPaymentModal(true)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            setIsPaymentModal(true);
+          }
+        }}
+        style={{ display: "flex", flexDirection: "column", gap: 8, cursor: "pointer" }}
+      >
+        {renderProgress("Кварт.", apartmentContracts)}
+        {renderProgress("Склад.", storageContracts)}
+      </div>
       <PaymentProgreesModal
         setIsPaymentModal={setIsPaymentModal}
         isPaymentModal={isPaymentModal}
