@@ -1,16 +1,16 @@
-import { Button, Spin, Table, Row, Col, Input, Tabs } from "antd";
+import { Button, Spin, Table, Row, Col, Input, Tabs, Select } from "antd";
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { OpportunityModal } from "../../src/components/OpportunityModal.tsx";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../store";
 import { getSheetDataParam } from "../service/appServiceBackend.ts";
-import { ModalTitle, OpportunityFieldData, OpportunityType, Stage } from "../constants/appConstant.ts";
+import { ModalTitle, OpportunityFieldData, OpportunityType, PaymentsFieldData, PaymentsType, Stage } from "../constants/appConstant.ts";
 import { Product } from "../constants/dictionaries.ts";
 import '../App.css';
 import { Toast } from "antd-mobile";
 import { MenuComp } from "../components/Menu.tsx";
 import { PaymentProgreesBar } from "../components/PaymentProgressBar.tsx";
-import { opportunityMeta } from "./AllApplicationMeta.tsx";
+import { opportunityMeta, paymentsMeta } from "./AllApplicationMeta.tsx";
 import { setOpportunity } from "../slices/opportunitySlice.ts";
 import { setQuote } from "../slices/quoteSlice.ts";
 import { setContact } from "../slices/contactSlice.ts";
@@ -19,6 +19,7 @@ const OPTY_TABS = {
   APARTS: 'Квартиры',
   STORAGE: 'Склады',
   TERMINATED: 'Расторгнутые',
+  PAYMENTS: 'Платежи',
 };
 
 const TERMINATED_STAGE = 'Расторгли';
@@ -35,6 +36,7 @@ const STORAGE_PRODUCTS = new Set<string>([
 ]);
 
 export const Opportunity: React.FC = () => {
+  const { Option } = Select;
   const dispatch: AppDispatch = useDispatch();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isModalPayment, setIsModalPayment] = useState(false);
@@ -42,8 +44,25 @@ export const Opportunity: React.FC = () => {
   const [searchText, setSearchText] = useState("");
   const [loading, setLoading] = React.useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<string>(OPTY_TABS.APARTS);
+  const date = new Date();
+  const currentMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(currentMonth);
   const isCalledRef = useRef(false);
   const optyData = useSelector((state: RootState) => state.opportunity.opportunity) as unknown as OpportunityType[];
+  const paymentsData = useSelector((state: RootState) => state.quote.quote) as unknown as PaymentsType[];
+
+  const months = Array.from(new Set(paymentsData.map((item) => {
+    const paymentDate = new Date(item[PaymentsFieldData.Created]);
+    return `${paymentDate.getFullYear()}-${String(paymentDate.getMonth() + 1).padStart(2, '0')}`;
+  }))).sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+
+  const filteredPayments = selectedMonth
+    ? paymentsData.filter((item) => {
+        const paymentDate = new Date(item[PaymentsFieldData.Created]);
+        const month = `${paymentDate.getFullYear()}-${String(paymentDate.getMonth() + 1).padStart(2, '0')}`;
+        return month === selectedMonth;
+      })
+    : paymentsData;
 
   useEffect(() => {
     if (!isCalledRef.current) {
@@ -101,7 +120,7 @@ export const Opportunity: React.FC = () => {
     <>
       <Spin spinning={loading}>
         <Table
-          rowKey="uid"
+          rowKey={activeTab === OPTY_TABS.PAYMENTS ? 'ID' : 'uid'}
           scroll={{ x: 395 }}
           title={() => <>
             <Row align="middle" gutter={15}>
@@ -109,23 +128,37 @@ export const Opportunity: React.FC = () => {
                 <MenuComp/>
               </Col>
               <Col>
-                <strong>{ModalTitle.AllOpportunity}</strong>
+                <strong>{activeTab === OPTY_TABS.PAYMENTS ? ModalTitle.Payments : ModalTitle.AllOpportunity}</strong>
               </Col>
-              <Col>
-                <Input
-                  placeholder="Поиск по номеру квартиры..."
-                  value={searchText}
-                  onChange={actions.handleSearch}
-                  style={{ width: 150 }}
-                />
-              </Col>
+              {activeTab === OPTY_TABS.PAYMENTS ? (
+                <Col>
+                  <Select
+                    placeholder="Фильтр по месяцу"
+                    style={{ width: 200 }}
+                    allowClear
+                    onChange={(value) => setSelectedMonth(value)}
+                    value={selectedMonth}
+                  >
+                    {months.map((month) => <Option key={month} value={month}>{month}</Option>)}
+                  </Select>
+                </Col>
+              ) : (
+                <Col>
+                  <Input
+                    placeholder="Поиск по номеру квартиры..."
+                    value={searchText}
+                    onChange={actions.handleSearch}
+                    style={{ width: 150 }}
+                  />
+                </Col>
+              )}
             </Row>
             <Row align="middle" gutter={15}>
               <PaymentProgreesBar
                 setIsPaymentModal={setIsModalPayment}
                 isPaymentModal={isModalPayment}
               />
-              <Col>
+              {activeTab !== OPTY_TABS.PAYMENTS && <Col>
                 <Button
                   type="primary"
                   onClick={() => {
@@ -144,7 +177,7 @@ export const Opportunity: React.FC = () => {
                 >
                   Обновить
                 </Button>
-              </Col>
+              </Col>}
             </Row>
             <Tabs
               activeKey={activeTab}
@@ -153,18 +186,22 @@ export const Opportunity: React.FC = () => {
                 { key: OPTY_TABS.APARTS, label: OPTY_TABS.APARTS },
                 { key: OPTY_TABS.STORAGE, label: OPTY_TABS.STORAGE },
                 { key: OPTY_TABS.TERMINATED, label: OPTY_TABS.TERMINATED },
+                { key: OPTY_TABS.PAYMENTS, label: OPTY_TABS.PAYMENTS },
               ]}
             />
-          </>
-          }
-          columns={opportunityMeta}
-          dataSource={filteredData}
+          </>}
+          columns={activeTab === OPTY_TABS.PAYMENTS ? paymentsMeta : opportunityMeta}
+          dataSource={activeTab === OPTY_TABS.PAYMENTS
+            ? [...filteredPayments].sort((a, b) =>
+                new Date(b[PaymentsFieldData.Created]).getTime() - new Date(a[PaymentsFieldData.Created]).getTime()
+              )
+            : filteredData}
           size='middle'
           pagination={{
             position: ['bottomCenter'],
             pageSize: 30
           }}
-          onRow={(record) => ({
+          onRow={activeTab === OPTY_TABS.PAYMENTS ? undefined : (record) => ({
             onClick: () => actions.handleRowClick(record),
           })}
         />
