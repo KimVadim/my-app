@@ -134,7 +134,7 @@ export const Opportunity: React.FC = () => {
                 <Col>
                   <Select
                     placeholder="Фильтр по месяцу"
-                    style={{ width: 200 }}
+                    style={{ width: 190 }}
                     allowClear
                     onChange={(value) => setSelectedMonth(value)}
                     value={selectedMonth}
