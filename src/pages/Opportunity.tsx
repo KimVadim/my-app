@@ -124,17 +124,31 @@ export const Opportunity: React.FC = () => {
           scroll={{ x: 395 }}
           title={() => <>
             <Row align="middle" gutter={15}>
-              <Col flex="auto" style={{ maxWidth: '111px' }}>
-                <MenuComp/>
-              </Col>
               <Col>
-                <strong>{activeTab === OPTY_TABS.PAYMENTS ? ModalTitle.Payments : ModalTitle.AllOpportunity}</strong>
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    setLoading(true);
+                    getSheetDataParam()
+                    .then((response) => {
+                      dispatch(setOpportunity(response?.opportunities));
+                      dispatch(setQuote(response?.quote));
+                      dispatch(setContact(response?.contact));
+                    })
+                    .finally(() => {
+                      setLoading(false)
+                      Toast.show({content: 'Договора обновлены!', duration: 3000 });
+                    });
+                  }}
+                >
+                  Обновить
+                </Button>
               </Col>
               {activeTab === OPTY_TABS.PAYMENTS ? (
                 <Col>
                   <Select
                     placeholder="Фильтр по месяцу"
-                    style={{ width: 190 }}
+                    style={{ width: 170 }}
                     allowClear
                     onChange={(value) => setSelectedMonth(value)}
                     value={selectedMonth}
@@ -158,26 +172,6 @@ export const Opportunity: React.FC = () => {
                 setIsPaymentModal={setIsModalPayment}
                 isPaymentModal={isModalPayment}
               />
-              {activeTab !== OPTY_TABS.PAYMENTS && <Col>
-                <Button
-                  type="primary"
-                  onClick={() => {
-                    setLoading(true);
-                    getSheetDataParam()
-                    .then((response) => {
-                      dispatch(setOpportunity(response?.opportunities));
-                      dispatch(setQuote(response?.quote));
-                      dispatch(setContact(response?.contact));
-                    })
-                    .finally(() => {
-                      setLoading(false)
-                      Toast.show({content: 'Договора обновлены!', duration: 3000 });
-                    });
-                  }}
-                >
-                  Обновить
-                </Button>
-              </Col>}
             </Row>
             <Tabs
               activeKey={activeTab}
