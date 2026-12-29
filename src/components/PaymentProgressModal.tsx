@@ -201,7 +201,7 @@ export const PaymentProgreesModal: React.FC<PaymentProgreesProps> = ({
           overflowY: "auto",
         }}
       >
-        <Card style={{ width: "100%", maxWidth: 480, boxSizing: "border-box" }}>
+        <Card style={{ width: "100%", maxWidth: 500, boxSizing: "border-box" }}>
           <UnitGroup title="1 этаж плат." min={10} max={19} {...apartments} />
           <UnitGroup title="2 этаж плат." min={20} max={29} {...apartments} />
           <UnitGroup title="3 этаж плат." min={30} max={39} {...apartments} />

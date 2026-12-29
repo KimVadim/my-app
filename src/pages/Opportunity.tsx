@@ -124,6 +124,28 @@ export const Opportunity: React.FC = () => {
           scroll={{ x: 395 }}
           title={() => <>
             <Row align="middle" gutter={15}>
+              {activeTab === OPTY_TABS.PAYMENTS ? (
+                <Col>
+                  <Select
+                    placeholder="Фильтр по месяцу"
+                    style={{ width: 190 }}
+                    allowClear
+                    onChange={(value) => setSelectedMonth(value)}
+                    value={selectedMonth}
+                  >
+                    {months.map((month) => <Option key={month} value={month}>{month}</Option>)}
+                  </Select>
+                </Col>
+              ) : (
+                <Col>
+                  <Input
+                    placeholder="Поиск по номеру квартиры..."
+                    value={searchText}
+                    onChange={actions.handleSearch}
+                    style={{ width: 170 }}
+                  />
+                </Col>
+              )}
               <Col>
                 <Button
                   type="primary"
@@ -144,30 +166,8 @@ export const Opportunity: React.FC = () => {
                   Обновить
                 </Button>
               </Col>
-              {activeTab === OPTY_TABS.PAYMENTS ? (
-                <Col>
-                  <Select
-                    placeholder="Фильтр по месяцу"
-                    style={{ width: 170 }}
-                    allowClear
-                    onChange={(value) => setSelectedMonth(value)}
-                    value={selectedMonth}
-                  >
-                    {months.map((month) => <Option key={month} value={month}>{month}</Option>)}
-                  </Select>
-                </Col>
-              ) : (
-                <Col>
-                  <Input
-                    placeholder="Поиск по номеру квартиры..."
-                    value={searchText}
-                    onChange={actions.handleSearch}
-                    style={{ width: 150 }}
-                  />
-                </Col>
-              )}
             </Row>
-            <Row align="middle" gutter={15}>
+            <Row align="middle" gutter={15} style={{ marginTop: 10 }}>
               <PaymentProgreesBar
                 setIsPaymentModal={setIsModalPayment}
                 isPaymentModal={isModalPayment}
